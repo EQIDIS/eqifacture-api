@@ -6,6 +6,8 @@ use PhpCfdi\SatWsDescargaMasiva\RequestBuilder\FielRequestBuilder\Fiel;
 use PhpCfdi\SatWsDescargaMasiva\RequestBuilder\FielRequestBuilder\FielRequestBuilder;
 use PhpCfdi\SatWsDescargaMasiva\Service;
 use PhpCfdi\SatWsDescargaMasiva\WebClient\GuzzleWebClient;
+use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\RequestOptions;
 use PhpCfdi\SatWsDescargaMasiva\Shared\ServiceEndpoints;
 use PhpCfdi\SatWsDescargaMasiva\Shared\DateTimePeriod;
 use PhpCfdi\SatWsDescargaMasiva\Shared\DownloadType;
@@ -61,7 +63,13 @@ class SatWsService
                 return false;
             }
 
-            $webClient = new GuzzleWebClient();
+            // Sin timeout, si el SAT deja la conexión abierta sin responder el worker
+            // de PHP-FPM se queda colgado para siempre; el 13/12/2026 eso agotó los
+            // 50 workers y toda la API respondió 504.
+            $webClient = new GuzzleWebClient(new GuzzleClient([
+                RequestOptions::CONNECT_TIMEOUT => 30,
+                RequestOptions::TIMEOUT => 300,
+            ]));
             $requestBuilder = new FielRequestBuilder($fiel);
 
             // Choose endpoints based on service type

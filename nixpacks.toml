@@ -101,6 +101,10 @@ pm.start_servers = 18
 ; (30-60s) don't leave leaked cURL handles or memory tied to a specific
 ; worker forever. Added 2026-07-03 after Odoo cron flood.
 pm.max_requests = 500
+; Red de seguridad: mata cualquier request que pase de 11 min (los
+; set_time_limit y fastcgi_read_timeout son de 600s). Sin esto, un cURL
+; colgado contra el SAT dejó los 50 workers ocupados el 13/12/2026.
+request_terminate_timeout = 660
 clear_env = no
 php_admin_value[post_max_size] = 35M
 php_admin_value[upload_max_filesize] = 30M
